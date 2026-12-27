@@ -1,0 +1,315 @@
+SET NAMES utf8mb4;
+SET time_zone = '+07:00';
+CREATE DATABASE IF NOT EXISTS quan_ly_phong_kham
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE quan_ly_phong_kham;
+
+CREATE TABLE IF NOT EXISTS Users (
+    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    HoTen VARCHAR(100) NOT NULL,
+    Email VARCHAR(100) NOT NULL UNIQUE,
+    MatKhau VARCHAR(255) NOT NULL,
+    SoDienThoai VARCHAR(15),
+    VaiTro VARCHAR(30) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ChuyenKhoa (
+    ChuyenKhoaID INT AUTO_INCREMENT PRIMARY KEY,
+    TenChuyenKhoa VARCHAR(100) NOT NULL,
+    MoTa VARCHAR(255)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS BacSi (
+    BacSiID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT NOT NULL,
+    ChuyenKhoaID INT NOT NULL,
+    PhongKham VARCHAR(80) NOT NULL DEFAULT '',
+    UNIQUE KEY unique_doctor_user (UserID),
+    FOREIGN KEY (UserID) REFERENCES Users(UserID),
+    FOREIGN KEY (ChuyenKhoaID) REFERENCES ChuyenKhoa(ChuyenKhoaID)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS LichLamViec (
+    LichID INT AUTO_INCREMENT PRIMARY KEY,
+    BacSiID INT NOT NULL,
+    NgayLam DATE NOT NULL,
+    GioBatDau TIME NOT NULL,
+    GioKetThuc TIME NOT NULL,
+    FOREIGN KEY (BacSiID) REFERENCES BacSi(BacSiID)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS DichVu (
+    DichVuID INT AUTO_INCREMENT PRIMARY KEY,
+    TenDichVu VARCHAR(100) NOT NULL,
+    Gia DECIMAL(12,2) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS LichHen (
+    LichHenID INT AUTO_INCREMENT PRIMARY KEY,
+    BenhNhanID INT NOT NULL,
+    BacSiID INT NOT NULL,
+    NgayHen DATE NOT NULL,
+    GioHen TIME NOT NULL,
+    TrangThai VARCHAR(30) DEFAULT 'Chua kham',
+    PhongKham VARCHAR(80) NOT NULL DEFAULT '',
+    LyDoKham TEXT NULL,
+    FOREIGN KEY (BenhNhanID) REFERENCES Users(UserID),
+    FOREIGN KEY (BacSiID) REFERENCES BacSi(BacSiID)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS HangDoi (
+    HangDoiID INT AUTO_INCREMENT PRIMARY KEY,
+    LichHenID INT NOT NULL,
+    SoThuTu INT NOT NULL,
+    TrangThai VARCHAR(30) DEFAULT 'Đang chờ',
+    FOREIGN KEY (LichHenID) REFERENCES LichHen(LichHenID)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS HoSoKham (
+    HoSoID INT AUTO_INCREMENT PRIMARY KEY,
+    LichHenID INT NOT NULL,
+    TrieuChung TEXT,
+    ChanDoan TEXT,
+    HuongDieuTri TEXT,
+    FOREIGN KEY (LichHenID) REFERENCES LichHen(LichHenID)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS ThongBao (
+    ThongBaoID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID INT NOT NULL,
+    NoiDung VARCHAR(255) NOT NULL,
+    NgayTao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (UserID) REFERENCES Users(UserID)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender VARCHAR(100) NOT NULL,
+    message TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+INSERT INTO Users (HoTen, Email, MatKhau, SoDienThoai, VaiTro)
+SELECT 'Võ Văn Long', 'long@gmail.com', '$2y$12$DLxuEOHMPvHOC0x9nr7s6OHZUxHc2cCSzEXspThukiAydxesK9jS6', '0900000001', 'BenhNhan'
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Email='long@gmail.com');
+INSERT INTO Users (HoTen, Email, MatKhau, SoDienThoai, VaiTro)
+SELECT 'Trần Phan Khánh Huy', 'huy@gmail.com', '$2y$12$f9svsK6o9ZQzTTUvmPujPujQ7rNHTahjf0iYnbUGwTlsnlhWyZxAK', '0900000002', 'BacSi'
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Email='huy@gmail.com');
+INSERT INTO Users (HoTen, Email, MatKhau, SoDienThoai, VaiTro)
+SELECT 'Lương Thanh Tài', 'tai@gmail.com', '$2y$12$tSjZtHEbj6B5jw3JQ13heefHRsWh11rizbtX/XmuBpco7gFMHp8cC', '0900000003', 'TiepTan'
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Email='tai@gmail.com');
+INSERT INTO Users (HoTen, Email, MatKhau, SoDienThoai, VaiTro)
+SELECT 'Nguyễn Hoàng Anh Nhân', 'nhan@gmail.com', '$2y$12$9oSdSHzNOfVpjeJwzaPe5.MSHj1ozyTrUJ6V1P6fQuNvkUNhoYIqm', '0900000004', 'QuanTri'
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Email='nhan@gmail.com');
+
+-- SỬA LỖI QUYỀN: tài khoản Huy đã tồn tại từ lần import cũ sẽ được gán đúng vai trò.
+-- Không thay đổi mật khẩu, UserID hoặc dữ liệu cá nhân khác.
+UPDATE Users SET VaiTro='BacSi' WHERE Email='huy@gmail.com' AND VaiTro<>'BacSi';
+
+INSERT INTO ChuyenKhoa (TenChuyenKhoa, MoTa)
+SELECT 'Nội tổng quát', 'Khám và điều trị bệnh nội khoa'
+WHERE NOT EXISTS (SELECT 1 FROM ChuyenKhoa WHERE TenChuyenKhoa='Nội tổng quát');
+INSERT INTO ChuyenKhoa (TenChuyenKhoa, MoTa)
+SELECT 'Nhi khoa', 'Khám và điều trị cho trẻ em'
+WHERE NOT EXISTS (SELECT 1 FROM ChuyenKhoa WHERE TenChuyenKhoa='Nhi khoa');
+-- Bác sĩ Nội tổng quát
+INSERT INTO BacSi (UserID, ChuyenKhoaID)
+SELECT u.UserID, c.ChuyenKhoaID
+FROM Users u, ChuyenKhoa c
+WHERE u.Email='huy@gmail.com'
+AND c.TenChuyenKhoa='Nội tổng quát'
+AND NOT EXISTS (
+    SELECT 1 FROM BacSi b WHERE b.UserID=u.UserID
+);
+
+UPDATE BacSi SET PhongKham=CONCAT('Phòng ',100+BacSiID) WHERE PhongKham='';
+
+-- Lịch mẫu 30 ngày tới (thứ Hai đến thứ Bảy), 08:00-17:00.
+-- Không chỉnh lịch đã có; không sinh lịch cho bác sĩ khác.
+INSERT INTO LichLamViec (BacSiID, NgayLam, GioBatDau, GioKetThuc)
+SELECT b.BacSiID, DATE_ADD(CURDATE(), INTERVAL n.day_offset DAY), '08:00:00', '17:00:00'
+FROM BacSi b JOIN Users u ON b.UserID=u.UserID
+CROSS JOIN (
+    SELECT ones.n + tens.n*10 + 1 AS day_offset
+    FROM (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) ones
+    CROSS JOIN (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2) tens
+) n
+WHERE u.Email='huy@gmail.com'
+AND DAYOFWEEK(DATE_ADD(CURDATE(), INTERVAL n.day_offset DAY)) BETWEEN 2 AND 7
+AND NOT EXISTS (
+    SELECT 1 FROM LichLamViec l
+    WHERE l.BacSiID=b.BacSiID AND l.NgayLam=DATE_ADD(CURDATE(), INTERVAL n.day_offset DAY)
+);
+
+INSERT INTO DichVu (TenDichVu, Gia)
+SELECT 'Khám tổng quát', 150000 WHERE NOT EXISTS (SELECT 1 FROM DichVu WHERE TenDichVu='Khám tổng quát');
+INSERT INTO DichVu (TenDichVu, Gia)
+SELECT 'Khám chuyên khoa', 200000 WHERE NOT EXISTS (SELECT 1 FROM DichVu WHERE TenDichVu='Khám chuyên khoa');
+
+-- Lịch hẹn ví dụ đầu tiên của bệnh nhân Long với bác sĩ Huy.
+-- Lấy đúng ngày bác sĩ có lịch làm việc, kể cả khi import vào cuối tuần.
+INSERT INTO LichHen (BenhNhanID, BacSiID, NgayHen, GioHen, TrangThai, PhongKham)
+SELECT u.UserID,b.BacSiID,
+       (SELECT MIN(l.NgayLam) FROM LichLamViec l WHERE l.BacSiID=b.BacSiID AND l.NgayLam>CURDATE()),
+       '09:00:00','Chua kham',b.PhongKham
+FROM Users u
+JOIN BacSi b ON b.UserID=(SELECT UserID FROM Users WHERE Email='huy@gmail.com' LIMIT 1)
+WHERE u.Email='long@gmail.com'
+  AND EXISTS (SELECT 1 FROM LichLamViec l WHERE l.BacSiID=b.BacSiID AND l.NgayLam>CURDATE())
+  AND NOT EXISTS (SELECT 1 FROM LichHen);
+
+-- Hàng đợi được tạo khi xác nhận lịch, hồ sơ khám được lập sau khi bác sĩ khám.
+-- Không tự bịa hồ sơ y tế mẫu cho các lịch hẹn có sẵn.
+
+INSERT INTO ThongBao (UserID, NoiDung)
+SELECT UserID, 'Bạn đã tạo lịch hẹn thành công' FROM Users
+WHERE Email='long@gmail.com' AND NOT EXISTS (SELECT 1 FROM ThongBao);
+
+-- Đồng bộ engine cho bảng cũ; giữ nguyên dữ liệu và khóa chính.
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `Users` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('ChuyenKhoa') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `ChuyenKhoa` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('BacSi') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `BacSi` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('LichLamViec') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `LichLamViec` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DichVu') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `DichVu` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('LichHen') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `LichHen` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('HangDoi') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `HangDoi` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('HoSoKham') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `HoSoKham` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('ThongBao') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `ThongBao` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @sql := IF(EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('chat_messages') AND ENGINE <> 'InnoDB'), 'ALTER TABLE `chat_messages` ENGINE=InnoDB', 'SELECT 1');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- ClinicCare: nâng cấp khám bệnh, kê đơn, thu tiền và cấp thuốc (demo).
+CREATE TABLE IF NOT EXISTS Thuoc (
+ ThuocID INT AUTO_INCREMENT PRIMARY KEY,
+ TenThuoc VARCHAR(150) NOT NULL UNIQUE,
+ DonVi VARCHAR(40) NOT NULL,
+ DonGia DECIMAL(12,2) NOT NULL,
+ TonKho INT UNSIGNED NOT NULL DEFAULT 0,
+ GiuCho INT UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB;
+SET @fk_type_1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('LichHen') AND LOWER(COLUMN_NAME)=LOWER('LichHenID'));
+SET @fk_type_2 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DichVu') AND LOWER(COLUMN_NAME)=LOWER('DichVuID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS DonThuoc (
+ DonThuocID INT AUTO_INCREMENT PRIMARY KEY,
+ LichHenID ', @fk_type_1, ' NOT NULL UNIQUE,
+ DichVuID ', @fk_type_2, ' NOT NULL,
+ TenDichVu VARCHAR(100) NOT NULL,
+ TienKham DECIMAL(12,2) NOT NULL,
+ ChanDoan TEXT NOT NULL,
+ TrieuChung TEXT NOT NULL,
+ HuongDieuTri TEXT NOT NULL,
+ NgayLap DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (LichHenID) REFERENCES LichHen(LichHenID),
+ FOREIGN KEY (DichVuID) REFERENCES DichVu(DichVuID)
+) ENGINE=InnoDB');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @fk_type_1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DonThuoc') AND LOWER(COLUMN_NAME)=LOWER('DonThuocID'));
+SET @fk_type_2 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Thuoc') AND LOWER(COLUMN_NAME)=LOWER('ThuocID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS ChiTietDonThuoc (
+ DonThuocID ', @fk_type_1, ' NOT NULL,
+ ThuocID ', @fk_type_2, ' NOT NULL,
+ TenThuoc VARCHAR(150) NOT NULL,
+ DonVi VARCHAR(40) NOT NULL,
+ SoLuong INT UNSIGNED NOT NULL,
+ DonGia DECIMAL(12,2) NOT NULL,
+ CachDung VARCHAR(500) NOT NULL,
+ PRIMARY KEY (DonThuocID,ThuocID),
+ FOREIGN KEY (DonThuocID) REFERENCES DonThuoc(DonThuocID),
+ FOREIGN KEY (ThuocID) REFERENCES Thuoc(ThuocID)
+) ENGINE=InnoDB');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @fk_type_1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DonThuoc') AND LOWER(COLUMN_NAME)=LOWER('DonThuocID'));
+SET @fk_type_2 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS HoaDon (
+ HoaDonID INT AUTO_INCREMENT PRIMARY KEY,
+ DonThuocID ', @fk_type_1, ' NOT NULL UNIQUE,
+ TienKham DECIMAL(18,2) NOT NULL,
+ TienThuoc DECIMAL(18,2) NOT NULL,
+ TongTien DECIMAL(18,2) NOT NULL,
+ PhuongThuc VARCHAR(30) NOT NULL,
+ NguoiThuID ', @fk_type_2, ' NOT NULL,
+ NgayThanhToan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (DonThuocID) REFERENCES DonThuoc(DonThuocID),
+ FOREIGN KEY (NguoiThuID) REFERENCES Users(UserID)
+) ENGINE=InnoDB');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @fk_type_1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DonThuoc') AND LOWER(COLUMN_NAME)=LOWER('DonThuocID'));
+SET @fk_type_2 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS PhieuXuatThuoc (
+ PhieuXuatID INT AUTO_INCREMENT PRIMARY KEY,
+ DonThuocID ', @fk_type_1, ' NOT NULL UNIQUE,
+ NguoiCapID ', @fk_type_2, ' NOT NULL,
+ NgayCap DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (DonThuocID) REFERENCES DonThuoc(DonThuocID),
+ FOREIGN KEY (NguoiCapID) REFERENCES Users(UserID)
+) ENGINE=InnoDB');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+INSERT INTO ChuyenKhoa (TenChuyenKhoa, MoTa)
+SELECT 'Nhi khoa','Khám và điều trị cho trẻ em' WHERE NOT EXISTS (SELECT 1 FROM ChuyenKhoa WHERE TenChuyenKhoa='Nhi khoa');
+INSERT INTO Users (HoTen,Email,MatKhau,SoDienThoai,VaiTro)
+SELECT 'Nguyễn Minh Anh (Demo)','nhi@gmail.com','$2y$12$jC/fLy/tW6qJjA9O9TamQOYgdba7N1rMUGJGSFx9i/hvNcDXCHK..',NULL,'BacSi'
+WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Email='nhi@gmail.com');
+INSERT INTO BacSi (UserID,ChuyenKhoaID,PhongKham)
+SELECT u.UserID,(SELECT MIN(ChuyenKhoaID) FROM ChuyenKhoa WHERE TenChuyenKhoa='Nhi khoa'),'Phòng Nhi 102'
+FROM Users u WHERE u.Email='nhi@gmail.com' AND u.VaiTro='BacSi' AND NOT EXISTS (SELECT 1 FROM BacSi b WHERE b.UserID=u.UserID);
+INSERT INTO LichLamViec (BacSiID,NgayLam,GioBatDau,GioKetThuc)
+SELECT b.BacSiID,DATE_ADD(CURDATE(),INTERVAL n.day_offset DAY),'08:00:00','17:00:00'
+FROM BacSi b JOIN Users u ON u.UserID=b.UserID CROSS JOIN (
+ SELECT ones.n+tens.n*10+1 AS day_offset FROM
+ (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) ones
+ CROSS JOIN (SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2) tens
+) n WHERE u.Email='nhi@gmail.com' AND u.VaiTro='BacSi'
+AND DAYOFWEEK(DATE_ADD(CURDATE(),INTERVAL n.day_offset DAY)) BETWEEN 2 AND 7
+AND NOT EXISTS (SELECT 1 FROM LichLamViec l WHERE l.BacSiID=b.BacSiID AND l.NgayLam=DATE_ADD(CURDATE(),INTERVAL n.day_offset DAY));
+-- Dữ liệu minh họa tồn kho, không phải thuốc dùng thực tế hay hướng dẫn kê đơn.
+INSERT INTO Thuoc (TenThuoc,DonVi,DonGia,TonKho)
+SELECT 'Thuốc mẫu A (demo)','Viên',2000,100 WHERE NOT EXISTS (SELECT 1 FROM Thuoc WHERE TenThuoc='Thuốc mẫu A (demo)');
+INSERT INTO Thuoc (TenThuoc,DonVi,DonGia,TonKho)
+SELECT 'Thuốc mẫu B (demo)','Gói',5000,100 WHERE NOT EXISTS (SELECT 1 FROM Thuoc WHERE TenThuoc='Thuốc mẫu B (demo)');
+
+-- Kiểm tra các bảng mới và engine sau khi import.
+SELECT TABLE_NAME,ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME) IN ('thuoc','donthuoc','chitietdonthuoc','hoadon','phieuxuatthuoc') ORDER BY TABLE_NAME;
+
+-- ClinicCare Pro: các bảng bổ sung, tự lấy kiểu khóa ngoại từ schema hiện tại.
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS ThongTinBenhNhan (UserID ', @t0, ' PRIMARY KEY, NgaySinh DATE NULL, GioiTinh VARCHAR(20) NULL, DiaChi VARCHAR(255) NULL, NguoiGiamHo VARCHAR(100) NULL, LienHeGiamHo VARCHAR(30) NULL, DiUng TEXT NULL, TienSu TEXT NULL, BHYT VARCHAR(30) NULL, FOREIGN KEY (UserID) REFERENCES Users(UserID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('LichHen') AND LOWER(COLUMN_NAME)=LOWER('LichHenID'));
+SET @t1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS TiepNhan (LichHenID ', @t0, ' PRIMARY KEY, NguoiTiepNhanID ', @t1, ' NOT NULL, GioDen DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, SoThuTu INT NOT NULL, TrangThai VARCHAR(30) NOT NULL, CanNang DECIMAL(6,2) NULL, ChieuCao DECIMAL(6,2) NULL, NhietDo DECIMAL(4,1) NULL, Mach INT NULL, HuyetAp VARCHAR(20) NULL, SpO2 INT NULL, GhiChu TEXT NULL, FOREIGN KEY (LichHenID) REFERENCES LichHen(LichHenID), FOREIGN KEY (NguoiTiepNhanID) REFERENCES Users(UserID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Thuoc') AND LOWER(COLUMN_NAME)=LOWER('ThuocID'));
+SET @t1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS NhatKyKho (NhatKyID BIGINT AUTO_INCREMENT PRIMARY KEY, ThuocID ', @t0, ' NOT NULL, UserID ', @t1, ' NOT NULL, Loai VARCHAR(20) NOT NULL, SoLuong INT NOT NULL, TonSau INT NOT NULL, ThamChieu VARCHAR(100) NULL, GhiChu VARCHAR(255) NULL, NgayTao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (ThuocID) REFERENCES Thuoc(ThuocID), FOREIGN KEY (UserID) REFERENCES Users(UserID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Thuoc') AND LOWER(COLUMN_NAME)=LOWER('ThuocID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS CauHinhThuoc (ThuocID ', @t0, ' PRIMARY KEY, HamLuong VARCHAR(100) NULL, HoatChat VARCHAR(150) NULL, NguongTon INT NOT NULL DEFAULT 10, NhaCungCap VARCHAR(150) NULL, FOREIGN KEY (ThuocID) REFERENCES Thuoc(ThuocID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DonThuoc') AND LOWER(COLUMN_NAME)=LOWER('DonThuocID'));
+SET @t1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('DichVu') AND LOWER(COLUMN_NAME)=LOWER('DichVuID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS DichVuBoSung (DonThuocID ', @t0, ' NOT NULL, DichVuID ', @t1, ' NOT NULL, TenDichVu VARCHAR(100) NOT NULL, DonGia DECIMAL(12,2) NOT NULL, SoLuong INT NOT NULL, PRIMARY KEY(DonThuocID,DichVuID), FOREIGN KEY (DonThuocID) REFERENCES DonThuoc(DonThuocID), FOREIGN KEY (DichVuID) REFERENCES DichVu(DichVuID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('HoaDon') AND LOWER(COLUMN_NAME)=LOWER('HoaDonID'));
+SET @t1 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS HoanTien (HoaDonID ', @t0, ' PRIMARY KEY, UserID ', @t1, ' NOT NULL, LyDo VARCHAR(500) NOT NULL, SoTien DECIMAL(18,2) NOT NULL, NgayHoan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (HoaDonID) REFERENCES HoaDon(HoaDonID), FOREIGN KEY (UserID) REFERENCES Users(UserID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+SET @t0 := (SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND LOWER(TABLE_NAME)=LOWER('Users') AND LOWER(COLUMN_NAME)=LOWER('UserID'));
+SET @sql := CONCAT('CREATE TABLE IF NOT EXISTS NhatKyNghiepVu (ID BIGINT AUTO_INCREMENT PRIMARY KEY, UserID ', @t0, ' NOT NULL, HanhDong VARCHAR(60) NOT NULL, ThamChieu VARCHAR(100) NOT NULL, NgayTao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (UserID) REFERENCES Users(UserID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+INSERT INTO Users (HoTen,Email,MatKhau,VaiTro) SELECT 'Dược sĩ mẫu','duocsi@gmail.com','$2y$12$VMNiF/HfRxxsm4W8DL41d.n4xcysPnxvDI0LbDMIlqASDsv7LNcK.','DuocSi' WHERE NOT EXISTS (SELECT 1 FROM Users WHERE Email='duocsi@gmail.com');
+
+INSERT INTO DichVu (TenDichVu,Gia) SELECT 'Đo chỉ số sinh tồn (demo)',30000 WHERE NOT EXISTS (SELECT 1 FROM DichVu WHERE TenDichVu='Đo chỉ số sinh tồn (demo)');
+INSERT INTO DichVu (TenDichVu,Gia) SELECT 'Xét nghiệm mẫu (demo)',100000 WHERE NOT EXISTS (SELECT 1 FROM DichVu WHERE TenDichVu='Xét nghiệm mẫu (demo)');
+
+-- Ca mẫu hôm nay (T2-T7), chỉ bổ sung nếu chưa có ca.
+INSERT INTO LichLamViec (BacSiID,NgayLam,GioBatDau,GioKetThuc) SELECT b.BacSiID,CURDATE(),'08:00:00','17:00:00' FROM BacSi b JOIN Users u ON u.UserID=b.UserID WHERE u.Email IN ('huy@gmail.com','nhi@gmail.com') AND DAYOFWEEK(CURDATE()) BETWEEN 2 AND 7 AND NOT EXISTS (SELECT 1 FROM LichLamViec l WHERE l.BacSiID=b.BacSiID AND l.NgayLam=CURDATE());
