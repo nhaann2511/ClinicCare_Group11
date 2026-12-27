@@ -1,0 +1,24 @@
+KIỂM TRA ĐÃ THỰC HIỆN
+- php -l: 6 file PHP đạt.
+- node --check: tất cả file JavaScript đạt.
+- 6 hash mật khẩu demo123: đạt.
+- Mô phỏng JS (DOM stub): quyền thu tiền/cấp thuốc/hoàn tiền, dòng tiền dịch vụ bổ sung, hiển thị biên lai đã hoàn: đạt 14 phép kiểm tra.
+- PHP: 9 phép kiểm tra đầu vào số/ngày/quyền: đạt.
+- Kiểm tra cấu trúc ZIP và chỉ chứa một file .sql.
+CHƯA THỰC HIỆN: import SQL vào MySQL/MariaDB, giao dịch thật, browser end-to-end trên WAMP (môi trường không có MySQL, pdo_mysql). Không khẳng định đã chạy đầy đủ.
+
+TEST CASE CẦN CHẠY TRÊN WAMP
+T01 Import chat_messages.sql mới: tạo đủ 22 bảng; import lại giữ dữ liệu.
+T02 Đăng nhập 6 vai trò; kiểm tra menu tương ứng.
+T03 Tạo lịch trong ca, chặn trùng giờ; tạo lượt trực tiếp; chặn lượt chưa hoàn thành trùng bệnh nhân.
+T04 Tiếp nhận, sinh tồn, bác sĩ bắt đầu khám; bác sĩ khác không thể xem/sửa lịch.
+T05 Kê đơn nhiều thuốc, dịch vụ bổ sung, không thuốc, kiểm tra tổng giá và lưu.
+T06 Tiếp tân thu tiền, chặn thu trùng, thiếu tồn kho không ghi hóa đơn.
+T07 Dược sĩ cấp thuốc, chặn cấp khi chưa thanh toán/đã hoàn/cấp hai lần.
+T08 Đơn đã trả tiền không cho sửa; bệnh nhân không được truy cập dữ liệu người khác.
+T09 Hoàn tiền trước cấp phát, giải phóng giữ chỗ, báo cáo thu ròng; chặn hoàn sau cấp phát.
+T10 Nhập/giảm kho có nhật ký, không giảm dưới lượng giữ chỗ, cảnh báo tồn thấp.
+T11 In phiếu hẹn, đơn thuốc, biên lai, phiếu cấp thuốc hoặc lưu PDF.
+T12 Sửa thông tin bệnh nhân, bác sĩ xem sinh tồn/dị ứng, lịch sử khám.
+T13 Trưởng phòng khám thêm/sửa dịch vụ, thêm ca không trùng.
+T14 Kiểm tra ngày báo cáo, quyền truy cập API từ từng role và phản hồi khi database lỗi.

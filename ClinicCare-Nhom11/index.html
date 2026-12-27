@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinicCare | Quản lý phòng khám</title>
+  <link rel="stylesheet" href="assets/style.css?v=6">
+</head>
+<body>
+  <div id="authScreen" class="auth-screen"></div>
+  <div class="app-shell" id="appShell" style="display:none">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">+</div><div><strong>ClinicCare</strong><small>QUẢN LÝ PHÒNG KHÁM</small></div></div>
+      <div class="side-label">TỔNG QUAN</div>
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Tổng quan</button>
+      <div class="side-label admin-only">QUẢN LÝ</div>
+      <button class="nav-item admin-only" data-page="patients"><span>♙</span> Bệnh nhân</button>
+      <button class="nav-item admin-only" data-page="doctors"><span>⚕</span> Bác sĩ</button>
+      <button class="nav-item" data-page="appointments"><span>▣</span> Lịch hẹn</button>
+      <button class="nav-item patient-only" data-page="booking"><span>＋</span> Đặt lịch khám</button>
+      <button class="nav-item" data-page="clinical"><span>✚</span> Đơn thuốc & biên lai</button>
+      <button class="nav-item admin-only" data-page="medicines"><span>▤</span> Kho thuốc</button>
+      <button class="nav-item" data-page="profiles"><span>♙</span> Hồ sơ bệnh nhân</button>
+      <button class="nav-item" data-page="queuepro"><span>▣</span> Tiếp nhận &amp; hàng đợi</button>
+      <button class="nav-item" data-page="servicepro"><span>＋</span> Dịch vụ</button>
+      <button class="nav-item" data-page="schedules"><span>▦</span> Lịch làm việc</button>
+      <button class="nav-item" data-page="ledger"><span>▤</span> Nhật ký kho</button>
+      <button class="nav-item" data-page="report"><span>₫</span> Báo cáo thu tiền</button>
+      <button class="nav-item" data-page="audit"><span>▤</span> Nhật ký nghiệp vụ</button>
+      <button class="nav-item" data-page="notifications"><span>♧</span> Thông báo</button>
+      <div class="sidebar-bottom"><div class="avatar" id="sideAvatar">U</div><div><strong id="sideName">Người dùng</strong><small id="sideRole">Tài khoản</small></div><span class="online-dot"></span></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Mở menu">☰</button>
+        <div><div class="breadcrumb">Hệ thống <span>/</span> <b id="breadcrumbTitle">Tổng quan</b></div><h1 id="pageTitle">Tổng quan</h1></div>
+        <div class="top-actions"><div class="today" id="todayText"></div><button class="icon-button" title="Thông báo" data-page-link="notifications">♧<i></i></button><div class="top-avatar" id="topAvatar">U</div><button class="secondary-btn logout-btn" id="logoutButton">Đăng xuất</button></div>
+      </header>
+      <section class="content" id="pageContent"><div class="loading-card">Đang tải dữ liệu hệ thống...</div></section>
+      <footer>© 2026 ClinicCare · Hệ thống quản lý phòng khám</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <button class="chat-launcher" id="chatLauncher" title="Mở hỗ trợ" style="display:none">✉</button>
+  <section class="chat-panel" id="chatPanel" aria-label="Hỗ trợ trực tuyến">
+    <div class="chat-head"><div><b>Trợ lý ClinicCare</b><small>Hỗ trợ nội bộ</small></div><button id="chatClose">×</button></div>
+    <div class="chat-messages" id="chatMessages"><div class="chat-bubble bot">Xin chào! Bạn cần hỗ trợ thao tác nào trong hệ thống?</div></div>
+    <form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Nhập tin nhắn..." autocomplete="off"><button type="submit">Gửi</button></form>
+  </section>
+  <script src="assets/app.js?v=6"></script><script src="assets/clinical.js?v=6"></script><script src="assets/pro.js?v=6"></script><script src="save_chat.js"></script>
+</body>
+</html>

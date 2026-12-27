@@ -1,0 +1,34 @@
+ClinicCare • Nhóm 11 • 27/12/2026
+PHP 8.4.27 | MariaDB 11.8.9 | Chromium | Linux
+Trích phản hồi API theo thứ tự chạy, đã bỏ thông tin tài khoản.
+
+login | HTTP 401 | Email hoặc mật khẩu không đúng. 
+login | HTTP 200 | Đăng nhập thành công. TiepTan
+login | HTTP 200 | Đăng nhập thành công. BacSi
+login | HTTP 200 | Đăng nhập thành công. DuocSi
+login | HTTP 200 | Đăng nhập thành công. QuanTri
+login | HTTP 200 | Đăng nhập thành công. BenhNhan
+clinical_save | HTTP 403 | Chỉ bác sĩ phụ trách được lập đơn. 
+clinical_save | HTTP 409 | Hãy tiếp nhận bệnh nhân và bắt đầu khám trong mục Hàng đợi trước khi lập đơn. 
+pro_checkin | HTTP 200 | Đã cập nhật quy trình tiếp nhận. 
+pro_checkin | HTTP 409 | Đã tiếp nhận. 
+pro_start | HTTP 200 | Đã cập nhật quy trình tiếp nhận. 
+clinical_save | HTTP 200 | Đã lưu hồ sơ và đơn thuốc. 
+clinical_pay | HTTP 200 | Đã xác nhận thanh toán. Có thể in biên lai. 
+clinical_pay | HTTP 409 | Lịch đã thanh toán, không thu lại. 
+clinical_save | HTTP 409 | Đơn đã thanh toán, không thể sửa. 
+clinical_dispense | HTTP 200 | Đã cấp thuốc và trừ tồn kho. 
+clinical_dispense | HTTP 409 | Đơn đã được cấp thuốc. 
+pro_refund | HTTP 409 | Đã cấp thuốc; không hỗ trợ hoàn tự động. 
+pro_checkin | HTTP 200 | Đã cập nhật quy trình tiếp nhận. 
+pro_start | HTTP 200 | Đã cập nhật quy trình tiếp nhận. 
+clinical_save | HTTP 200 | Đã lưu hồ sơ và đơn thuốc. 
+clinical_pay | HTTP 200 | Đã xác nhận thanh toán. Có thể in biên lai. 
+pro_refund | HTTP 200 | Đã ghi nhận hoàn toàn bộ tiền, giải phóng thuốc giữ chỗ. 
+
+Đối chiếu ThuocID = 1 (TonKho, GiuCho)
+Ban đầu (100, 0)
+Thu lượt 1 (100, 3)
+Cấp lượt 1 (97, 0)
+Thu lượt 2 (97, 3)
+Hoàn lượt 2 (97, 0)
